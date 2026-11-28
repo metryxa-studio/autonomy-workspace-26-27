@@ -248,6 +248,15 @@ class Task1Manager:
         gate_index = GATE_FOR_GOAL.get(current_goal.goal_id)
         if gate_index is not None and gate_index < len(self.locked_gates):
             red, green = self.locked_gates[gate_index]
+            # Entry crosses red-left/green-right gates forward; exit crosses back.
+            normal_x = -(float(green[1]) - float(red[1]))
+            normal_y = float(green[0]) - float(red[0])
+            progress = ((cur[0] - self.prev_pos[0]) * normal_x
+                        + (cur[1] - self.prev_pos[1]) * normal_y)
+            if current_goal.goal_id.startswith("exit_"):
+                progress = -progress
+            if progress <= 1e-9:
+                return
             if segments_intersect(self.prev_pos, cur, red, green):
                 current_goal.completed = True
                 self.next_gate_index = goal_index + 1
